@@ -250,8 +250,8 @@ jobs:
           page=$(curl -s "https://www.$d/no-such-page" | grep -c 'on the grid' || true)
           [ "$code" = 404 ] && [ "$page" -ge 1 ] && echo "  ✔ unknown address → the branded 404 page (404)" || warn "404 page" "An unknown address returned $code (branded page: $page)."
           # The page's own title and share card, as served (tiny.host used to replace them with another site's)
-          head=$(curl -s "https://www.$d/" | head -c 6000)
-          title=$(echo "$head" | grep -oE '<title>[^<]*' | head -1 | sed 's/<title>//')
+          head=$(curl -s "https://www.$d/" | head -c 6000 || true)
+          title=$(echo "$head" | grep -oE '<title>[^<]*' | head -1 | sed "s/<title>//" || true)
           echo "  Title served: $title"
           echo "$title" | grep -q 'Good Steward Compute' || warn "Title" "The live page's title is '$title', not ours. Something is rewriting the page (tiny.host still answering?)."
           echo "$head" | grep -q 'og-gridline-card.jpg' && echo "  ✔ share image: og-gridline-card.jpg" || warn "Share image" "The live page doesn't point at og-gridline-card.jpg."
