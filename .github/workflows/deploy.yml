@@ -1,0 +1,273 @@
+name: Deploy
+
+# Builds www.goodstewardcompute.com and puts it on Hostinger over SSH, only when asked.
+#
+#   A push to main runs a preview: it builds, checks and shows what WOULD change on the server. Nothing changes.
+#   Actions → Deploy → Run workflow → mode = deploy (Claude starts this after the owner approves): backs up the
+#   folder on the server, copies the files, and saves the version as a GitHub Release ("Live …") with two downloads:
+#   the source and the finished site, so every live version can be downloaded and kept.
+#   Every run, preview included, also attaches both zips to the run itself (kept 90 days).
+#
+# Nothing is ever deleted from the server. Files that only the server has (older script chunks, anything Hostinger
+# put there) are listed and left alone. Every run ends with a check of the live site and its DNS.
+#
+# Needs four repository secrets (Settings → Secrets and variables → Actions):
+#   SSH_HOST, SSH_PORT, SSH_USER, SSH_PRIVATE_KEY   (see DEPLOY.md)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview = show the changes only; deploy = make them"
+        type: choice
+        default: preview
+        options: [preview, deploy]
+
+concurrency: deploy
+
+permissions:
+  contents: write   # to save each live version as a Release
+
+env:
+  SITE_DIR: domains/goodstewardcompute.com/public_html
+  BACKUP_DIR: gsc-backups/deploys
+  # A push only previews; going live is always a manual run with mode = deploy.
+  MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'preview' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Build the site
+        id: build
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          [ -f dist/.htaccess ] || { echo "::error::The build has no .htaccess"; exit 1; }
+
+      - name: Package this version (source + finished site)
+        run: |
+          stamp=$(TZ=America/New_York date +%Y-%m-%d_%H%M)
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          mkdir -p versions
+          git archive --format=zip -o "versions/good-steward-compute-source_$stamp.zip" HEAD
+          (cd dist && zip -qr "../versions/good-steward-compute-upload_$stamp.zip" .)
+          ls -lh versions
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: good-steward-compute_${{ env.STAMP }}_${{ env.MODE }}
+          path: versions/
+          retention-days: 90
+
+      - name: Check the files before anything is sent
+        run: |
+          fail=0
+          for f in index.html journey.html 404.html .htaccess js/main.js js/gridline.js; do
+            [ -f "dist/$f" ] || { echo "::error::dist/$f is missing"; fail=1; }
+          done
+          # Every local file a page asks for must be in the package (src="…", href="…", url(…) in the CSS).
+          for page in dist/index.html dist/journey.html; do
+            for ref in $(grep -oE '(src|href)="[^"#:?]+"' "$page" | sed -E 's/^(src|href)="//; s/"$//' | grep -vE '^(https?:|mailto:|//|/$)' | sort -u); do
+              [ -f "dist/${ref#/}" ] || { echo "::error::$page needs $ref, which is not in the package"; fail=1; }
+            done
+          done
+          for ref in $(grep -ohE 'url\(\.\./[^)]+\)' dist/css/*.css | sed -E 's/^url\(\.\.\///; s/\)$//' | sort -u); do
+            [ -f "dist/$ref" ] || { echo "::error::The styles need $ref, which is not in the package"; fail=1; }
+          done
+          # The pages' scripts must point at chunks that exist.
+          for chunk in $(grep -ohE 'chunk-[A-Z0-9]+\.js' dist/js/main.js dist/js/gridline.js | sort -u); do
+            [ -f "dist/js/$chunk" ] || { echo "::error::A script needs js/$chunk, which is not in the package"; fail=1; }
+          done
+          # No project or secret files in the public folder.
+          bad=$(find dist \( -name '.env*' -o -name '*.php' -o -name '*.zip' -o -name 'package*.json' -o -name '*.md' -o -name '*.mjs' -o -path '*/vendor/*' \) -print)
+          [ -z "$bad" ] || { echo "::error::Files that don't belong on the public site: $bad"; fail=1; }
+          if grep -rIlE 'github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY' dist; then
+            echo "::error::Something that looks like a credential is in the package (files listed above)."; fail=1
+          fi
+          # Brand: Good Steward Compute stands alone. No other company of the owners is named or linked on this site.
+          if grep -rIil 'btc-strategy\|btc strategy\|btc-mgmt\|btc management\|i-n8' dist; then
+            echo "::error::A page names or links another of the owners' companies (files above). Good Steward Compute stands alone."; fail=1
+          fi
+          # Copy that was retired on purpose must not come back (see CLAUDE.md, "Copy rules").
+          if grep -rIil 'marginal ratepayer\|willing to keep\|assembled across\|no cost\|deposit' dist --include='*.html'; then
+            echo "::error::Retired wording is back on a page (files above): 'Marginal', community-acceptance, combining positions or fee language."; fail=1
+          fi
+          echo "Package: $(find dist -type f | wc -l) files, $(du -sh dist | cut -f1)"
+          exit $fail
+
+      - name: Connect to the server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "::error title=Secrets missing::Add SSH_HOST, SSH_PORT, SSH_USER and SSH_PRIVATE_KEY under Settings → Secrets and variables → Actions (see DEPLOY.md)."
+            exit 1
+          fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' | sed -e 's/[[:space:]]*$//' -e 's/^[[:space:]]*//' -e '/^$/d' > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          cat > ~/.ssh/config <<EOF
+          Host server
+            HostName $SSH_HOST
+            Port $SSH_PORT
+            User $SSH_USER
+            IdentityFile ~/.ssh/deploy_key
+            ServerAliveInterval 30
+          EOF
+          for attempt in 1 2 3; do
+            if ssh -o ConnectTimeout=20 server 'command -v rsync >/dev/null || { echo "rsync is not available on the server"; exit 2; }; echo "Connected."'; then
+              exit 0
+            elif [ $? -eq 2 ]; then
+              exit 1
+            fi
+            echo "The server did not answer (attempt $attempt of 3)."
+            [ "$attempt" -lt 3 ] && { sleep 20; ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null; }
+          done
+          echo "::error title=Could not reach the server::Nothing was changed. Try again in a few minutes; if it keeps happening, check hPanel → Advanced → SSH Access."
+          exit 1
+
+      - name: Compare with the server
+        shell: bash
+        run: |
+          exec > >(tee -a deploy.log) 2>&1
+          echo "Websites on this Hostinger account:"; ssh server 'ls -1 domains' | sed 's/^/  /'
+          if ! ssh server "test -d '$SITE_DIR'"; then
+            echo "::error title=Folder missing::~/$SITE_DIR does not exist on the server. Add goodstewardcompute.com as a website in hPanel first (MOVING-TO-HOSTINGER.md, step 4)."
+            exit 1
+          fi
+          echo; echo "=== www.goodstewardcompute.com → ~/$SITE_DIR"
+          # -c compares file contents, so files that are already identical are not listed.
+          rsync -rlzc --dry-run --itemize-changes dist/ "server:$SITE_DIR/" > changes.txt
+          new=$(grep -c '^<f+++++' changes.txt || true)
+          changed=$(grep -E '^<f' changes.txt | grep -vc '^<f+++++' || true)
+          echo "New files: $new   Changed files: $changed"
+          { grep -E '^<f' changes.txt || true; } | sed -e 's/^<f+++++++++ /  new      /' -e 's/^<f[^ ]* /  changed  /' | head -200 || true
+          # Files only on the server: listed for information, never deleted.
+          { rsync -rlzc --dry-run --delete --itemize-changes dist/ "server:$SITE_DIR/" | grep '^\*deleting' || true; } \
+            | sed 's/^\*deleting */  /' > server-only.txt
+          echo "Only on the server (left alone): $(wc -l < server-only.txt)"
+          { grep -v '^  js/chunk-' server-only.txt || true; } | head -50 || true
+          grep -qE '^  (default\.php|index\.php)$' server-only.txt && \
+            echo "::warning title=Hostinger placeholder::default.php or index.php from Hostinger is still in public_html. It isn't shown (index.html comes first), but it can be deleted in File Manager." || true
+
+      - name: Back up and deploy
+        if: env.MODE == 'deploy'
+        shell: bash
+        run: |
+          exec > >(tee -a deploy.log) 2>&1
+          stamp=$(date -u +%Y%m%d-%H%M%S)
+          ssh server "mkdir -p $BACKUP_DIR && tar czf $BACKUP_DIR/site-$stamp.tgz -C '$SITE_DIR' . && echo 'Backed up to ~/$BACKUP_DIR/site-$stamp.tgz'"
+          # Keep the newest 10 backups.
+          ssh server "ls -1t $BACKUP_DIR/site-*.tgz | tail -n +11 | xargs -r rm --"
+          # Everything except the pages, the two page scripts and server settings first, so nothing points at a file
+          # that isn't there yet (the new three.js chunk arrives before the scripts that load it)...
+          rsync -rlzc --itemize-changes --exclude='*.html' --exclude='.htaccess' --exclude='js/main.js' --exclude='js/gridline.js' dist/ "server:$SITE_DIR/"
+          # ...then the scripts, the pages and .htaccess.
+          rsync -rlzc --itemize-changes --include='*/' --include='js/main.js' --include='js/gridline.js' --include='*.html' --include='.htaccess' --exclude='*' dist/ "server:$SITE_DIR/"
+          echo "Deployed."
+
+      - name: Save this live version as a Release
+        if: env.MODE == 'deploy'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="live-$STAMP"
+          when=$(TZ=America/New_York date '+%B %-d, %Y at %-I:%M %p ET')
+          {
+            echo "Went live on www.goodstewardcompute.com on $when."
+            echo
+            echo "Commit: $GITHUB_SHA"
+            echo
+            git log -1 --format='%s%n%n%b' | sed '/^Co-Authored-By/d;/^Claude-Session/d'
+            echo
+            echo "Downloads: the source (edit and rebuild) and the finished site (the exact files that went live,"
+            echo "ready to extract into public_html)."
+          } > notes.txt
+          gh release create "$tag" versions/*.zip --target "$GITHUB_SHA" --title "Live $when" --notes-file notes.txt
+          echo "Saved as Release $tag"
+
+      - name: Check the live site and its DNS
+        if: always() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          exec > >(tee -a deploy.log) 2>&1
+          warn() { echo "::warning title=$1::$2"; }
+          d=goodstewardcompute.com
+          echo; echo "=== DNS for $d (public records)"
+          for name in $d www.$d contact.$d stats.$d; do
+            printf '  %-30s %s\n' "$name" "$(dig +short "$name" | tr '\n' ' ')"
+          done
+          wild=$(dig +short "nothing-here-$RANDOM.$d" | tr '\n' ' ')
+          [ -z "$wild" ] && echo "  (no wildcard record: good)" || warn "Wildcard DNS record" "Unknown names under $d still resolve ($wild), probably tiny.host's old '*' record. Delete the '*' record."
+          mx=$(dig +short MX $d | sort -n | tr '\n' ' ')
+          echo "  MX                             $mx"
+          echo "$mx" | grep -qi 'google' || warn "Mail (MX)" "No Google mail servers in the MX records ($mx). Mail to @$d may not arrive."
+          spf=$(dig +short TXT $d | grep -i 'v=spf1' || true)
+          echo "  SPF                            $spf"
+          [ "$(echo "$spf" | grep -c 'v=spf1')" = 1 ] || warn "SPF" "There should be exactly one v=spf1 record (found: ${spf:-none})."
+          echo "$spf" | grep -q '_spf.google.com' || warn "SPF" "The SPF record doesn't include _spf.google.com."
+          dkim=$(dig +short TXT google._domainkey.$d | head -c 60)
+          [ -n "$dkim" ] && echo "  DKIM (google._domainkey)       present" || warn "DKIM" "No google._domainkey record for $d (Google Admin → Gmail → Authenticate email)."
+          echo "  DMARC                          $(dig +short TXT _dmarc.$d)"
+
+          echo; echo "=== Which server answers"
+          for host in $d www.$d; do
+            server=$(curl -sI --max-time 15 "https://$host/" | tr -d '\r' | awk -F': ' 'tolower($1)=="server"{print $2; exit}' || true)
+            cert=$(curl -s -o /dev/null --max-time 15 -w '%{ssl_verify_result}' "https://$host/" 2>/dev/null || true)
+            case "$server" in
+              *[Cc]loud[Ff]ront*|*AmazonS3*) where="still the old host (tiny.host)" ;;
+              *[Ll]ite[Ss]peed*|*hcdn*)    where="Hostinger" ;;
+              "")                          where="no answer over https (certificate not ready yet?)" ;;
+              *)                           where="'$server'" ;;
+            esac
+            [ "$cert" = 0 ] && ssl="certificate OK" || { ssl="certificate NOT valid"; warn "SSL" "$host: certificate not valid yet. hPanel → Security → SSL."; }
+            echo "  $host → $where, $ssl"
+          done
+
+          echo; echo "=== Addresses"
+          check() { # url, expected final url, expected status
+            read -r code hops final < <(curl -sL -o /dev/null --max-time 20 -w '%{http_code} %{num_redirects} %{url_effective}' "$1" || true) || true
+            if [ "$code" = "$3" ] && [ "$final" = "$2" ]; then echo "  ✔ $1 → $final ($code, $hops redirect(s))"
+            else warn "Address" "$1 ended at ${final:-nothing} (${code:-no answer}); expected $2 ($3)"; fi
+          }
+          check "http://$d/"                         "https://www.$d/" 200
+          check "https://$d/journey.html"            "https://www.$d/journey.html" 200
+          check "https://www.$d/journey"             "https://www.$d/journey.html" 200
+          check "https://www.$d/og-gridline-card.jpg" "https://www.$d/og-gridline-card.jpg" 200
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://www.$d/no-such-page" || true)
+          page=$(curl -s "https://www.$d/no-such-page" | grep -c 'on the grid' || true)
+          [ "$code" = 404 ] && [ "$page" -ge 1 ] && echo "  ✔ unknown address → the branded 404 page (404)" || warn "404 page" "An unknown address returned $code (branded page: $page)."
+          # The page's own title and share card, as served (tiny.host used to replace them with another site's)
+          head=$(curl -s "https://www.$d/" | head -c 6000)
+          title=$(echo "$head" | grep -oE '<title>[^<]*' | head -1 | sed 's/<title>//')
+          echo "  Title served: $title"
+          echo "$title" | grep -q 'Good Steward Compute' || warn "Title" "The live page's title is '$title', not ours. Something is rewriting the page (tiny.host still answering?)."
+          echo "$head" | grep -q 'og-gridline-card.jpg' && echo "  ✔ share image: og-gridline-card.jpg" || warn "Share image" "The live page doesn't point at og-gridline-card.jpg."
+          live=$(curl -s "https://www.$d/js/main.js" | grep -oE 'chunk-[A-Z0-9]+\.js' | head -1 || true)
+          built=$(grep -oE 'chunk-[A-Z0-9]+\.js' dist/js/main.js | head -1)
+          if [ "$live" = "$built" ] && cmp -s <(curl -s "https://www.$d/") dist/index.html; then echo "  ✔ www.$d is serving this version ($built)"
+          else warn "Version" "www.$d is not serving this build yet (live chunk '${live:-none}', this build '$built').$( [ "$MODE" = preview ] && echo ' (Expected in a preview.)')"; fi
+
+      - name: Report
+        if: always()
+        shell: bash
+        run: |
+          [ -f deploy.log ] || exit 0
+          tail -c 30000 deploy.log | sed -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' > tail.txt
+          echo "::notice title=${{ env.MODE }}::$(cat tail.txt)"
+
+      - name: Forget the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

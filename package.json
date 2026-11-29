@@ -1,0 +1,16 @@
+{
+  "name": "good-steward-compute-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "www.goodstewardcompute.com: the Gridline page and the Journey film, built for Hostinger",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve",
+    "zip": "node build.mjs --zip"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

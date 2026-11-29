@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en" data-mode="wire" class="gl-page">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Good Steward Compute — Gridline</title>
+  <meta name="description" content="Gridline: up to several hundred megawatts of latent capacity across several states, onboarded in sub-20 MW increments over weeks to months, for inference developers who intend to be good stewards." />
+  <meta name="theme-color" content="#080f24" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Good Steward Compute — Gridline" />
+  <meta property="og:description" content="Identified latent capacity, in sub-20 MW positions, held to the Good Steward Standard." />
+  <meta property="og:image" content="og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Gridline by Good Steward Compute: a grid map with Node 07 highlighted in gold" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="og-image.jpg" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preload" href="fonts/dmsans-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/cormorant-400i.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/gridline.css" />
+  <link rel="prefetch" href="journey.html" />
+  <script type="importmap">
+    { "imports": { "three": "./js/vendor/three.module.js", "three/addons/": "./js/vendor/addons/" } }
+  </script>
+  <script>
+    // Arriving from the end of the journey: hold the first paint until the map is drawn, so the cross-fade is frame-to-frame.
+    (function () { var fj = false; try { fj = !!sessionStorage.getItem('gsc-scan'); } catch (e) {}
+      if (fj) document.documentElement.classList.add('from-journey');
+      document.write('<script type="module" src="js/gridline.js"' + (fj ? ' blocking="render"' : '') + '><\/script>'); })();
+  </script>
+</head>
+<body id="top">
+  <canvas id="map" aria-hidden="true"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+
+  <header id="nav" class="gl-nav">
+    <a class="logo" href="index.html" aria-label="Good Steward Compute home">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 19.5h7l2.5-7 5 13 2.5-6H28" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <span class="wordmark">Good Steward Compute</span>
+    </a>
+    <nav class="nav-links mono" aria-label="Primary">
+      <a href="journey.html">The Journey</a>
+      <a href="index.html" aria-current="page" class="on">Gridline</a>
+      <a href="#contact" class="nav-cta"><span class="long">Start a conversation</span><span class="short">Contact</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO: live latent-capacity map behind -->
+    <section class="gl-hero">
+      <div class="gl-pin">
+        <div class="wrap hero-copy">
+          <div class="eyebrow" data-reveal data-speed=".34"><span class="rule"></span>Program · Preliminary brief</div>
+          <h1 class="gl-title" data-reveal data-speed=".26">Gridline</h1>
+          <p class="gl-lede" data-reveal data-speed=".17">Up to several hundred megawatts of latent capacity, onboarded in sub-20&nbsp;MW increments over weeks to months.</p>
+          <dl class="figs mono" data-reveal data-speed=".09">
+            <div><dt>Identified</dt><dd>Several hundred MW</dd></div>
+            <div><dt>Per position</dt><dd>&lt; 20 MW</dd></div>
+            <div><dt>To onboard</dt><dd>Weeks–months</dd></div>
+            <div><dt>Across</dt><dd>Several states</dd></div>
+          </dl>
+          <div class="ctas" data-reveal data-speed=".03">
+            <a class="btn btn-journey mono" href="journey.html"><span class="play-ring" aria-hidden="true"><i></i></span><span>Watch the journey<small>92 s · river to rack</small></span></a>
+            <a class="btn btn-gold mono" href="#contact">Start a conversation</a>
+          </div>
+        </div>
+        <div class="hero-scroll mono" aria-hidden="true"><span></span>Scroll</div>
+      </div>
+    </section>
+
+    <!-- THE CONSTRAINT -->
+    <section class="gl-sec light rings" id="constraint" data-name="The constraint">
+      <div class="wrap split">
+        <div>
+          <div class="sec-label mono" data-reveal><b class="n">01</b>The constraint</div>
+          <h2 data-reveal>Every other input can be procured on a schedule. <em>The grid connection can't.</em></h2>
+          <p data-reveal>Capital closes when you decide it closes. Land transfers on a date certain. Silicon arrives when the purchase order says it arrives. The grid connection answers to neither your calendar nor your capital, and finding a site that can take your load is its own slow search: one application, one study, one answer at a time.</p>
+          <ol class="path mono" data-reveal aria-label="Critical path">
+            <li><span>Capital</span><i>On your date</i></li>
+            <li><span>Land</span><i>On your date</i></li>
+            <li><span>Silicon</span><i>On your date</i></li>
+            <li class="gate"><span>Grid connection</span><i>On the grid's date</i></li>
+          </ol>
+        </div>
+        <aside class="invert" data-reveal aria-labelledby="inv-h">
+          <div class="inv-h mono" id="inv-h">We invert the problem</div>
+          <div class="inv-row usual">
+            <div class="inv-lbl"><b>The usual way</b><span class="mono">Years</span></div>
+            <div class="inv-bar" aria-hidden="true"><i>Find a site</i><i>Apply</i><i>Queue</i><i>Study</i><i>Answer</i></div>
+          </div>
+          <div class="inv-row ours">
+            <div class="inv-lbl"><b>Gridline</b><span class="mono">Weeks to months</span></div>
+            <div class="inv-bar" aria-hidden="true"><i>Found first</i><i>Placed</i></div>
+          </div>
+          <p>A decade of modelling grid behaviour lets us locate latent capacity before the application is written, and we know what an operator wants from an ideal client. We work both sides of the table toward the outcome that is best for both.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- WHO WE ARE -->
+    <section class="gl-sec dark" id="who" data-name="Who we are">
+      <div class="wrap narrow">
+        <div class="sec-label mono" data-reveal><b class="n">02</b>Who we are</div>
+        <p class="who-q" data-reveal>“We have been the load everyone complains about.”</p>
+        <h2 data-reveal>The accused, <em>and the engineer.</em></h2>
+        <p data-reveal>For more than a decade we were public enemy number one: Bitcoin miners, the load blamed first when a rate case is filed, a community objects or a hearing is called. For that same decade we were engineering the opposite: net-positive systems that let a large load genuinely complement the grid it draws from.</p>
+        <p data-reveal>We are system engineers. We started with the load, learned the grid from the inside, and spent years of operating discipline becoming its stewards. Grid-side advisory is slow to parse; developer-side advisors tell you what you want to hear. We have sat on both sides of the table, and we know what works for each.</p>
+        <div class="arc mono" data-reveal aria-hidden="true"><span>The load</span><i></i><span>The grid</span><i></i><span class="g">The steward</span></div>
+      </div>
+    </section>
+
+    <!-- THE POSITION + WHY SUB-20 -->
+    <section class="gl-sec light rings r2" id="position" data-name="What we hold">
+      <div class="wrap">
+        <div class="sec-label mono" data-reveal><b class="n">03</b>What we hold</div>
+        <h2 class="wide" data-reveal>A position, <em>not a promise.</em></h2>
+        <p class="wide-p" data-reveal>Latent capacity distributed strategically across several states. Each increment is a pre-qualified place in an expedited interconnection process with a major regional grid operator: identified, prepared, submitted and shepherded to energization.</p>
+        <p class="wide-p for" data-reveal><span class="mono">Built for</span>Inference developers who intend to be good stewards of the communities their sites sit in.</p>
+        <figure class="scale" data-reveal>
+          <figcaption class="mono">Where a load lands, by size</figcaption>
+          <div class="scale-bar" role="img" aria-label="Load size scale. Gridline positions sit under 20 megawatts, inside local headroom and below the boundary where a load becomes a system-level problem. Beyond the boundary: multi-year studies and large-load tariffs.">
+            <div class="z z-pos"><span class="mono">Gridline positions</span><b>Under 20 MW</b></div>
+            <div class="z z-room"><span class="mono">Local headroom</span></div>
+            <div class="z z-sys"><span class="mono">System-level</span><b>Multi-year studies · large-load tariffs</b></div>
+            <i class="bound"><span class="mono">The boundary<br />varies by node</span></i>
+          </div>
+          <div class="scale-axis mono" aria-hidden="true"><span class="t0">0</span><span class="t20">20 MW</span><span class="tend">Load size →</span></div>
+        </figure>
+        <div class="three" data-reveal data-stagger>
+          <div class="card"><div class="card-n mono">i · Why sub-20 MW</div><h3>Absorbed by local capacity</h3><p>The ceiling sits deliberately beneath the boundary at which a load becomes a system-level problem.</p></div>
+          <div class="card"><div class="card-n mono">ii</div><h3>Served by a single substation upgrade</h3><p>Infrastructure already built and paid for does most of the work.</p></div>
+          <div class="card"><div class="card-n mono">iii</div><h3>Curtailed in extreme events</h3><p>Without becoming a reliability event, which is what makes an operator willing to move it quickly.</p></div>
+        </div>
+        <p class="note" data-reveal>Positions across several states give you speed a single campus cannot.</p>
+      </div>
+    </section>
+
+    <!-- HOW POSITIONS ARE FOUND -->
+    <section class="gl-sec dark" id="found" data-name="How we find them">
+      <div class="wrap split">
+        <div>
+          <div class="sec-label mono" data-reveal><b class="n">04</b>How positions are found</div>
+          <h2 data-reveal>We model the grid <em>the way an operator does.</em></h2>
+          <p data-reveal>Our strength is reading a grid closely enough to find the capacity inside it, then placing load so the system runs better for having it. How a node behaves across a day, a season and a storm. Which constraints bind and which are soft. Where fifteen megawatts is absorbed, and what lets that load strengthen the system as a whole.</p>
+          <ul class="latent mono" data-reveal data-stagger aria-label="Where latent capacity lives">
+            <li><i></i>Substations with thermal headroom</li>
+            <li><i></i>Circuits that can carry more than they deliver today</li>
+            <li><i></i>Nodes where the right load improves local conditions</li>
+          </ul>
+          <p class="pull" data-reveal>Get the place, the shape and the behaviour right, and a load becomes something an operator wants.</p>
+        </div>
+        <ol class="props" data-reveal data-stagger>
+          <li><span class="mono">01</span><div><b>Sits where capacity already exists</b><span>On infrastructure already built and paid for.</span></div></li>
+          <li><span class="mono">02</span><div><b>Flexes when it matters</b><span>Absorbs surplus, and steps aside in the most extreme conditions.</span></div></li>
+          <li><span class="mono">03</span><div><b>Has the right shape</b><span>High utilisation without a coincident peak.</span></div></li>
+          <li><span class="mono">04</span><div><b>Improves local conditions</b><span>Rather than straining them.</span></div></li>
+          <li><span class="mono">05</span><div><b>Exports no costs</b><span>To the people who were there first.</span></div></li>
+        </ol>
+      </div>
+      <div class="wrap">
+        <figure class="shape" data-reveal>
+          <div class="shape-head">
+            <figcaption><span class="mono">The right shape · a summer peak day</span><b>Running flat out, <em>stepping aside at the peak.</em></b></figcaption>
+            <div class="shape-legend mono" aria-hidden="true"><span class="k k-sys"></span>System demand<span class="k k-load"></span>Flexible load<span class="k k-ref"></span>Inflexible</div>
+          </div>
+          <div class="shape-plot" id="shape" role="img" aria-label="24-hour chart of a summer peak day. System demand, from PJM East data, falls to about 58 percent of peak at 4 am and climbs to its peak between 4 and 5 pm. The flexible load runs at 95 percent of capacity and curtails to 10 percent from 2 to 6 pm, the four hours when the system is within 2 percent of its peak. An inflexible load would stay at 95 percent through the peak."></div>
+          <dl class="shape-stats">
+            <div><dt class="mono">Curtailed</dt><dd data-stat="hours">4 h</dd><p>on the system's peak day, only while demand is within 2% of peak</p></div>
+            <div><dt class="mono">Drawn at the peak</dt><dd data-stat="atpeak">10%</dd><p>of capacity, against 95% for the same load run inflexibly</p></div>
+            <div><dt class="mono">Energy kept</dt><dd data-stat="kept">84%</dd><p>of a normal day's output, on the hardest day of the year</p></div>
+            <div><dt class="mono">Across a year</dt><dd>~44 h</dd><p>at 0.5% curtailment, the rate at which US grids could absorb ~98 GW of new load<sup><a href="#src-1">1</a></sup></p></div>
+          </dl>
+          <p class="shape-note" id="src-1">System shape: mean of the 20 highest summer-weekday peak days in PJM East hourly load, 2012–2018, each normalised to its own peak. Flexible load modelled at a 95% baseline, curtailed to 10% while the system is within 2% of its daily peak. <sup>1</sup>Norris et al., <a href="https://nicholasinstitute.duke.edu/publications/rethinking-load-growth" target="_blank" rel="noopener"><i>Rethinking Load Growth</i></a>, Duke Nicholas Institute, 2025. Indicative, pending site-specific engineering.</p>
+        </figure>
+      </div>
+    </section>
+
+    <!-- THE STANDARD -->
+    <section class="gl-sec light rings r3" id="standard" data-name="Our commitments">
+      <div class="wrap">
+        <div class="sec-label mono" data-reveal><b class="n">05</b>Our commitments</div>
+        <h2 class="wide" data-reveal>The Good Steward <em>Standard.</em></h2>
+        <p class="wide-p" data-reveal><b class="lead-in">Eight commitments, written down before you commit capital.</b> The Standard formalises what the grid operator already requires of every large load it serves on an expedited basis, and makes each requirement testable and enforceable, so you know exactly what is expected before capital is committed rather than discovering it during a rate case.</p>
+        <blockquote class="principle" data-reveal>“Insulate existing customers from incremental costs and adverse impacts, while equitably sharing the positive impacts of the load.”<cite class="mono">The operator's stated core principle</cite></blockquote>
+        <div class="eight" data-reveal data-stagger>
+          <article data-c="1"><span class="mono">01</span><h3>Marginal Ratepayer Protection</h3><p>Existing customers insulated from incremental cost and adverse impact.</p></article>
+          <article data-c="2"><span class="mono">02</span><h3>Firm Cost Responsibility</h3><p>Study funding and full cost responsibility. No aggregation to sidestep large-load tariffs.</p></article>
+          <article data-c="3"><span class="mono">03</span><h3>Grid-Responsive Curtailment</h3><p>Verified, agreed flexibility with utility visibility for demand response.</p></article>
+          <article data-c="4"><span class="mono">04</span><h3>Ride-Through &amp; Power Quality</h3><p>A validated load model and predictable behaviour on the system.</p></article>
+          <article data-c="5"><span class="mono">05</span><h3>Water Stewardship</h3><p>Low-water facilities, with the water plan completed in diligence.</p></article>
+          <article data-c="6"><span class="mono">06</span><h3>Community Partnership</h3><p>Low-noise, community-compatible sites with genuine local engagement.</p></article>
+          <article data-c="7"><span class="mono">07</span><h3>Queue Integrity</h3><p>Every position distinct and intended to be built. Minimum load and tenure commitments.</p></article>
+          <article data-c="8"><span class="mono">08</span><h3>End-of-Life &amp; Decommissioning</h3><p>A defined end to the facility's life on the site.</p></article>
+        </div>
+        <div class="enforce mono" data-reveal><span>Verified by an independent party</span><span>Reported on a public register</span><span>Enforced through a graduated remedy ladder</span></div>
+        <div class="expects" data-reveal>
+          <div class="ex-head mono"><span>What the operator expects</span><span>The commitment that answers it</span></div>
+          <ul>
+            <li data-c="7"><span>Portfolio accountability: positions you intend to build, other requests disclosed, every position distinct</span><b class="mono">07</b></li>
+            <li data-c="7"><span>Minimum load and tenure commitments appropriate to site size</span><b class="mono">07</b></li>
+            <li data-c="3"><span>Verified, agreed flexibility, with utility visibility and coordination for demand response</span><b class="mono">03</b></li>
+            <li data-c="2"><span>No aggregation intended to avoid large-load tariff requirements</span><b class="mono">02</b></li>
+            <li data-c="2"><span>Study funding and full cost responsibility under existing tariffs</span><b class="mono">02</b></li>
+            <li data-c="1"><span>Existing customers insulated from incremental cost and adverse impact</span><b class="mono">01</b></li>
+            <li data-c="5 6"><span>Low-noise, low-water, community-compatible facilities with genuine local engagement</span><b class="mono">05 · 06</b></li>
+            <li data-c="4"><span>A validated load model and predictable behaviour on the system</span><b class="mono">04</b></li>
+            <li data-c="8"><span>A defined end to the facility's life on the site</span><b class="mono">08</b></li>
+          </ul>
+        </div>
+        <p class="note" data-reveal>Every item is something you would have to address eventually. Accepting it up front turns an unpredictable political risk into a known operating cost. The full Standard is issued separately.</p>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="gl-sec dark" id="how" data-name="How it works">
+      <div class="wrap">
+        <div class="sec-label mono" data-reveal><b class="n">06</b>How it works</div>
+        <h2 class="wide" data-reveal>The path to getting <em>your project online.</em></h2>
+        <p class="wide-p" data-reveal>Eight steps, from first conversation to load on the grid.</p>
+        <div class="commit" data-reveal data-stagger>
+          <div><div class="mono">You commit to</div><p>The Good Steward Standard, in full, without carve-out.</p></div>
+          <div><div class="mono">We commit to</div><p>A fast-tracked position, shepherded through a shorter process with less regulatory friction and more independent review, through the Good Steward Partnership Program.</p></div>
+          <div><div class="mono">Success is measured by</div><p>Total load energized, and speed to market.</p></div>
+        </div>
+        <ol class="steps" data-reveal data-stagger>
+          <li><span class="mono">01</span><b>NDA &amp; non-circumvention</b><p>Signed before anything substantive is exchanged. Protects your sites and strategy, and the positions we hold.</p></li>
+          <li><span class="mono">02</span><b>Load outline</b><p>You decide how much load to place, and over what horizon. That sets the positions we reserve.</p></li>
+          <li><span class="mono">03</span><b>Project outline</b><p>Your team drafts it for the operator: candidate sites, MW, interconnection points, load characteristics, timeline.</p></li>
+          <li><span class="mono">04</span><b>Our review</b><p>Corrected against what the operator will actually accept. The step most applications fail at, and the one we exist to get right.</p></li>
+          <li><span class="mono">05</span><b>Submission</b><p>We submit and hold the project in the expedited track, ahead of speculative requests.</p></li>
+          <li><span class="mono">06</span><b>Acceptance</b><p>The operator accepts. You hold a fast-tracked position with a study path and a date.</p></li>
+          <li><span class="mono">07</span><b>Load delivered</b><p>Built, live, commissioned, with curtailment verified against the Standard.</p></li>
+          <li><span class="mono">08</span><b>Stewardship</b><p>The eight commitments run. We verify, report and publish.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- NEXT STEP -->
+    <section class="gl-sec close" id="contact" data-name="Start a conversation">
+      <div class="wrap contact-grid">
+        <div class="contact-story">
+          <div class="sec-label mono" data-reveal><b class="n">07</b>Next step</div>
+          <blockquote class="closing" data-reveal>The scarce resource is no longer capital. <em>It is a position on the grid.</em></blockquote>
+          <p data-reveal>This page is deliberately high-level. The commercial detail (position sizes, timelines, terms and the specific capacity we hold) sits behind a mutual NDA and non-circumvention agreement. Positions are limited, and the earliest partners secure the best terms.</p>
+          <ol class="next" data-reveal data-stagger aria-label="What happens next">
+            <li><span class="mono">Today</span><b>This form</b><p>It goes straight to our team.</p></li>
+            <li><span class="mono">Then</span><b>Mutual NDA</b><p>Non-circumvention included, protecting your sites and the positions we hold.</p></li>
+            <li><span class="mono">Next</span><b>A working session</b><p>With your development team, on the capacity we hold and where it sits.</p></li>
+          </ol>
+        </div>
+
+        <div class="contact-card" data-reveal>
+          <form id="enquiry" method="post" action="https://contact.goodstewardcompute.com/submit.php" data-endpoint="https://contact.goodstewardcompute.com/submit.php" novalidate>
+            <div class="cf-head"><span class="mono">Start a conversation</span><b>Tell us about the load. <em>We’ll show you where it belongs.</em></b></div>
+            <div class="cf-alert" role="alert" hidden></div>
+            <input type="hidden" name="token" value="" />
+            <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+
+            <div class="cf-grid">
+              <label class="f"><span class="mono">Name <i>*</i></span><input name="name" autocomplete="name" required /></label>
+              <label class="f"><span class="mono">Organisation <i>*</i></span><input name="company" autocomplete="organization" required /></label>
+              <label class="f"><span class="mono">Work email <i>*</i></span><input type="email" name="email" autocomplete="email" required /></label>
+              <label class="f"><span class="mono">Role <small>optional</small></span><input name="role" autocomplete="organization-title" /></label>
+            </div>
+
+            <div class="group" role="radiogroup" aria-labelledby="g-who" data-required>
+              <span class="mono gl" id="g-who">Which best describes you <i>*</i></span>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="who" value="developer" /><span>Developer or operator</span></label>
+                <label class="chip"><input type="radio" name="who" value="enterprise" /><span>Hyperscaler or enterprise</span></label>
+                <label class="chip"><input type="radio" name="who" value="capital" /><span>Capital partner</span></label>
+                <label class="chip"><input type="radio" name="who" value="utility" /><span>Utility or grid operator</span></label>
+                <label class="chip"><input type="radio" name="who" value="public" /><span>Community or public official</span></label>
+                <label class="chip"><input type="radio" name="who" value="other" /><span>Something else</span></label>
+              </div>
+            </div>
+            <div class="group" role="radiogroup" aria-labelledby="g-load">
+              <span class="mono gl" id="g-load">Load you’re planning</span>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="load" value="lt5" /><span>Under 5 MW</span></label>
+                <label class="chip sweet"><input type="radio" name="load" value="5-20" /><span>5–20 MW</span></label>
+                <label class="chip"><input type="radio" name="load" value="20-100" /><span>20–100 MW</span></label>
+                <label class="chip"><input type="radio" name="load" value="100+" /><span>100 MW +</span></label>
+                <label class="chip"><input type="radio" name="load" value="unsure" /><span>Not sure yet</span></label>
+              </div>
+              <small class="hint">Positions are sub-20 MW; larger loads can be assembled across several.</small>
+            </div>
+            <div class="group" role="radiogroup" aria-labelledby="g-when">
+              <span class="mono gl" id="g-when">Timeline to energize</span>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="when" value="6m" /><span>Within 6 months</span></label>
+                <label class="chip"><input type="radio" name="when" value="12m" /><span>6–12 months</span></label>
+                <label class="chip"><input type="radio" name="when" value="12m+" /><span>12 months +</span></label>
+                <label class="chip"><input type="radio" name="when" value="exploring" /><span>Exploring</span></label>
+              </div>
+            </div>
+            <div class="cf-grid">
+              <label class="f"><span class="mono">States or regions <small>optional</small></span><input name="regions" placeholder="e.g. Pennsylvania, Ohio, flexible" /></label>
+              <label class="f"><span class="mono">Phone <small>optional</small></span><input type="tel" name="phone" autocomplete="tel" /></label>
+            </div>
+            <label class="f"><span class="mono">Message <small>optional</small></span><textarea name="message" rows="4" maxlength="4000" placeholder="Sites you’re weighing, constraints you’ve hit, questions about the Standard…"></textarea></label>
+            <label class="check"><input type="checkbox" name="consent" value="1" /><span>Good Steward Compute may contact me about Gridline. Commercial detail is shared only under mutual NDA. <i>*</i></span></label>
+            <div class="cf-submit">
+              <button class="btn btn-gold mono" type="submit"><span class="btn-txt">Send to our team</span> <span aria-hidden="true">→</span></button>
+              <p class="cf-fine">Used only to respond to you. No mailing lists.</p>
+            </div>
+          </form>
+          <div class="cf-done" hidden aria-live="polite">
+            <div class="mark" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 48 48"><path d="M14 25l7 7 14-15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="mono">Received</span>
+            <b>Thank you<span class="who"></span>. <em>We’ll be in touch.</em></b>
+            <p>Your note has gone straight to our team, and we’ll reply personally. The next step is a mutual NDA, so we can share the capacity we hold and where it sits.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="index.html" aria-label="Good Steward Compute home">
+          <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 19.5h7l2.5-7 5 13 2.5-6H28" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <span class="wordmark">Good Steward Compute</span>
+        </a>
+        <p>Finding latent capacity on the grid, and placing load where the grid has room for it.</p>
+      </div>
+      <nav class="foot-col mono" aria-label="Gridline sections">
+        <h4>Gridline</h4>
+        <a href="#constraint">The constraint</a><a href="#position">What we hold</a><a href="#found">How we find it</a><a href="#standard">Our commitments</a><a href="#how">How it works</a>
+      </nav>
+      <nav class="foot-col mono" aria-label="More">
+        <h4>Explore</h4>
+        <a href="journey.html">▶ The journey</a><a href="#contact">Contact</a><a href="#top" class="to-top">Back to top ↑</a>
+      </nav>
+    </div>
+    <div class="wrap foot-legal"><p>This describes a program. It is not a contract or an offer, nothing binds either party until both have signed an agreement that says it does, and none of it is legal, regulatory or financial advice. Every position remains subject to the grid operator's tariff, study process and approval, and to the requirements of the host utility and the relevant state and local authorities. Capacity, terms and timelines are set out under the mutual NDA and will change as the program develops.</p></div>
+    <div class="wrap foot-base mono"><span>© 2026 Good Steward Compute</span><span>Preliminary brief · v1.0</span></div>
+  </footer>
+
+  <div id="gl-progress" aria-hidden="true"><i></i></div>
+  <nav class="sec-index mono" aria-label="Sections"></nav>
+
+</body>
+</html>

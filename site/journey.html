@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" data-mode="focus">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>The Journey — Good Steward Compute</title>
+  <meta name="description" content="Good Steward Compute finds latent capacity on the grid and integrates data centers that make the system stronger. Follow one molecule of water from river to rack." />
+  <meta name="theme-color" content="#080f24" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.goodstewardcompute.com/journey.html" />
+  <link rel="canonical" href="https://www.goodstewardcompute.com/journey.html" />
+  <meta property="og:title" content="Good Steward Compute — Power, placed where it belongs" />
+  <meta property="og:description" content="We find latent capacity on the grid and integrate data centers that make it stronger." />
+  <meta property="og:image" content="https://www.goodstewardcompute.com/og-gridline-card.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Gridline by Good Steward Compute: a grid map with Node 07 highlighted in gold" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.goodstewardcompute.com/og-gridline-card.jpg" />
+  <!-- visit counting (stats.goodstewardcompute.com): no cookies, nothing personal stored -->
+  <script>window.stats=window.stats||function(){(stats.q=stats.q||[]).push(arguments)}</script>
+  <script defer src="https://stats.goodstewardcompute.com/s.js" data-site="gsc"></script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preload" href="fonts/dmsans-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/dmmono-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/cormorant-400i.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./js/vendor/three.module.js", "three/addons/": "./js/vendor/addons/" } }
+  </script>
+  <link rel="prefetch" href="index.html" />
+  <link rel="modulepreload" href="js/gridline.js" />
+</head>
+<body>
+  <!-- ============ LOADER ============ -->
+  <div id="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <div class="eyebrow"><span class="rule"></span>Good Steward Compute</div>
+      <div class="loader-meter">
+        <div class="loader-count"><span id="loader-num"><span class="d">0</span><span class="d">0</span></span><span class="unit">%</span></div>
+        <div class="loader-bar"><i id="loader-fill"></i></div>
+      </div>
+      <div class="loader-status mono" id="loader-status">Modelling the system</div>
+    </div>
+  </div>
+
+  <!-- ============ WEBGL ============ -->
+  <canvas id="gl" aria-label="An animated journey of energy from a river to a data center site"></canvas>
+  <div id="grain" aria-hidden="true"></div>
+
+  <!-- ============ CHROME ============ -->
+  <header id="nav">
+    <a class="logo" href="index.html" aria-label="Good Steward Compute home">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 19.5h7l2.5-7 5 13 2.5-6H28" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <span class="wordmark">Good Steward Compute</span>
+    </a>
+    <nav class="nav-links mono" aria-label="Primary">
+      <a href="index.html">Gridline</a>
+      <a href="index.html#contact" class="nav-cta"><span class="long">Start a conversation</span><span class="short">Contact</span></a>
+    </nav>
+    <button id="sound" class="mono" aria-pressed="false" aria-label="Turn sound on"><span class="snd-ico" aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i></span></span><span class="snd-lbl">Sound</span></button>
+  </header>
+
+  <aside id="rail" aria-label="Chapters">
+    <ol>
+      <li data-p="0.075" data-name="Source"><span class="n">01</span></li>
+      <li data-p="0.165" data-name="Head"><span class="n">02</span></li>
+      <li data-p="0.305" data-name="Generation"><span class="n">03</span></li>
+      <li data-p="0.445" data-name="Transmission"><span class="n">04</span></li>
+      <li data-p="0.565" data-name="Latent capacity"><span class="n">05</span></li>
+      <li data-p="0.705" data-name="Substation"><span class="n">06</span></li>
+      <li data-p="0.86" data-name="Site"><span class="n">07</span></li>
+    </ol>
+    <div class="rail-track"><i id="rail-fill"></i></div>
+  </aside>
+
+  <div id="hud" class="mono" aria-hidden="true">
+    <div class="hud-grid">
+      <div><span>kV</span><b id="hud-volt">—</b></div>
+      <div><span>Dist</span><b id="hud-dist">0.0 mi</b></div>
+    </div>
+  </div>
+
+  <div id="player">
+    <div id="play-hint" class="mono">Click anywhere to pause · scroll to explore</div>
+    <button id="play-btn" class="mono" aria-label="Play"><span class="ico" aria-hidden="true"><i></i><i></i></span><span id="play-lbl">Play</span></button>
+    <div class="play-track" aria-hidden="true"><i id="play-bar"></i></div>
+  </div>
+  <div id="cursor" aria-hidden="true" data-label="Pause"></div>
+
+  <div id="labels" aria-hidden="true"></div>
+
+  <!-- ============ STORY COPY: headlines only; the detail lives on gridline.html ============ -->
+  <main id="story">
+    <section class="beat" data-in="0.004" data-out="0.105" data-theme="light" data-side="left" id="top">
+      <h2>We start where <em>the power starts.</em></h2>
+      <p class="say">Long before anyone breaks ground.</p>
+    </section>
+    <section class="beat" data-in="0.14" data-out="0.205" data-theme="light" data-side="right">
+      <h2>Generations built this system. <em>We treat it that way.</em></h2>
+    </section>
+    <section class="beat" data-in="0.255" data-out="0.355" data-theme="light" data-side="left">
+      <h2>We learned the grid <em>from the inside.</em></h2>
+      <p class="say">First as the load. Now as its stewards.</p>
+    </section>
+    <section class="beat" data-in="0.415" data-out="0.5" data-theme="dark" data-side="right">
+      <h2>Power crosses a state <em>in an instant.</em></h2>
+      <p class="say">Connecting to it shouldn’t take years.</p>
+    </section>
+    <section class="beat" data-in="0.525" data-out="0.615" data-theme="dark" data-side="left">
+      <h2>Every grid holds capacity <em>no one is using.</em></h2>
+      <p class="say">We find it.</p>
+    </section>
+    <section class="beat" data-in="0.67" data-out="0.755" data-theme="light" data-side="right">
+      <h2>We fit the load to the grid, <em>not the grid to the load.</em></h2>
+    </section>
+    <section class="beat" data-in="0.826" data-out="0.895" data-theme="dark" data-side="left">
+      <h2>Your project, <em>where it belongs.</em></h2>
+    </section>
+
+    <section class="beat beat-quote" data-in="0.93" data-out="0.982" data-theme="dark" data-side="left">
+      <blockquote>We spent a decade learning how to make a large load <em>one that a grid can welcome.</em></blockquote>
+    </section>
+
+    <!-- the last frame of the film = the Gridline hero: same camera, same map state, same layout -->
+    <section class="beat beat-final" data-in="0.985" data-out="2" data-theme="dark">
+      <div class="final-inner">
+        <div class="eyebrow"><span class="rule"></span>Program · Preliminary brief</div>
+        <h1 class="gl-title">Gridline</h1>
+        <p class="gl-lede">Up to several hundred megawatts of latent capacity, onboarded in sub-20&nbsp;MW increments over weeks to months.</p>
+        <dl class="figs mono">
+          <div><dt>Identified</dt><dd>Several hundred MW</dd></div>
+          <div><dt>Per position</dt><dd>&lt; 20 MW</dd></div>
+          <div><dt>To onboard</dt><dd>Weeks–months</dd></div>
+          <div><dt>Across</dt><dd>Several states</dd></div>
+        </dl>
+        <div class="ctas final-cta">
+          <a class="btn btn-journey mono" href="index.html" id="explore-cta"><span class="play-ring" aria-hidden="true"><b>→</b></span><span>Explore Gridline<small>The program in detail</small></span></a>
+          <a class="btn btn-gold mono" href="index.html#contact">Start a conversation</a>
+        </div>
+      </div>
+      <footer class="final-foot mono">
+        <button class="replay" id="replay">↺ Replay the journey</button>
+      </footer>
+    </section>
+  </main>
+
+  <div id="scroll-space" aria-hidden="true"></div>
+
+  <noscript><div class="nogl"><h1>Good Steward Compute</h1><p>Power, placed where it belongs. This experience needs JavaScript and WebGL.</p></div></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Page not found — Good Steward Compute</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style>
+    @font-face { font-family: 'DM Sans'; font-weight: 500; src: url(/fonts/dmsans-500.woff2) format('woff2'); font-display: swap; }
+    @font-face { font-family: 'DM Sans'; font-weight: 700; src: url(/fonts/dmsans-700.woff2) format('woff2'); font-display: swap; }
+    @font-face { font-family: 'DM Mono'; font-weight: 400; src: url(/fonts/dmmono-400.woff2) format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 400; src: url(/fonts/cormorant-400i.woff2) format('woff2'); font-display: swap; }
+    :root { --navy: #080f24; --cream: #f5f0e8; --gold: #daa520; --slate: #8a9ab5; }
+    * { box-sizing: border-box; margin: 0; }
+    html, body { min-height: 100%; background: var(--navy); color: var(--cream); font-family: 'DM Sans', system-ui, sans-serif; }
+    body { min-height: 100vh; display: flex; flex-direction: column; padding: 28px 24px; }
+    .lock { display: flex; align-items: center; gap: 12px; color: var(--cream); text-decoration: none; font-weight: 500; font-size: 17px; letter-spacing: -.01em; }
+    .lock svg { width: 28px; height: 28px; }
+    main { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 760px; margin: 0 auto; width: 100%; padding: 48px 0; }
+    .eyebrow { font: 400 11px/1 'DM Mono', monospace; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; gap: 14px; }
+    .eyebrow::before { content: ""; width: 40px; height: 1px; background: currentColor; }
+    h1 { text-wrap: balance; font-weight: 700; font-size: clamp(40px, 7vw, 72px); letter-spacing: -.035em; line-height: 1.02; margin: 24px 0 22px; }
+    h1 em { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 400; color: var(--gold); letter-spacing: 0; }
+    p { color: rgba(245, 240, 232, .78); font-size: 18px; line-height: 1.55; max-width: 520px; }
+    .links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+    .links a { font: 400 12px/1 'DM Mono', monospace; letter-spacing: .18em; text-transform: uppercase; text-decoration: none; padding: 16px 22px; border: 1px solid rgba(245, 240, 232, .3); color: var(--cream); }
+    .links a.gold { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+    .links a:hover { border-color: var(--gold); }
+  </style>
+</head>
+<body>
+  <a class="lock" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="#f5f0e8" stroke-width="1.2"/><path d="M4 19.5h7l2.5-7 5 13 2.5-6H28" fill="none" stroke="#daa520" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Good Steward Compute</a>
+  <main>
+    <div class="eyebrow">Page not found</div>
+    <h1>This address isn’t <em>on the grid.</em></h1>
+    <p>The page may have moved, or the link may have a typo. Everything on the site starts from the Gridline page.</p>
+    <div class="links"><a class="gold" href="/">Go to Gridline</a><a href="/journey.html">Watch the journey</a><a href="/#contact">Start a conversation</a></div>
+  </main>
+</body>
+</html>
